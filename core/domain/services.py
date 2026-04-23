@@ -10,7 +10,13 @@ class ProductDomainService:
         t = title.lower()
         
         if category == "Consoles":
-            if "pro" in t:
+            if "xbox series s" in t:
+                return "Console XBOX Series S"
+            elif "xbox series x" in t:
+                return "Console XBOX Series X"
+            elif "xbox one" in t:
+                return "Console XBOX One"
+            elif "pro" in t:
                 return "Console PlayStation 5 PRO"
             elif "slim" in t:
                 if "digital" in t or "edição digital" in t or "disk" not in t and "disco" not in t:
@@ -93,17 +99,43 @@ class ProductDomainService:
     def parse_price(price_text: str) -> float:
         """
         Trata e converte a string BRL (ex: 'R$ 4.199,90') para float '4199.90'.
+        Agora lida melhor com diversos separadores e espacos invisiveis da Amazon.
         """
-        if not price_text or "sem" in price_text.lower() or "erro" in price_text.lower():
+        if not price_text or not isinstance(price_text, str):
+            return 0.0
+            
+        t = price_text.lower()
+        if "sem" in t or "erro" in t or "indispon" in t:
             return 0.0
         
+        # Remove R$, cifroes, espacos fixos e outros lixos não numéricos, exceto separadores
         clean = re.sub(r'[^\d.,]', '', price_text)
+        
         if not clean:
             return 0.0
             
-        clean = clean.replace('.', '')
-        clean = clean.replace(',', '.')
-        
+        # Logica para detectar se o separador decimal eh virgula (BR) ou ponto (US)
+        # Se houver os dois, o ultimo determina o decimal.
+        # Caso so haja um, tentamos inferir. No contexto de Amazon.com.br, a virgula eh rainha.
+        if ',' in clean and '.' in clean:
+            if clean.rfind(',') > clean.rfind('.'):
+                # Formato BR: 1.234,56
+                clean = clean.replace('.', '').replace(',', '.')
+            else:
+                # Formato US: 1,234.56
+                clean = clean.replace(',', '')
+        elif ',' in clean:
+            # So tem virgula: provavel decimal BR ou milhar US (improvavel em BRL)
+            clean = clean.replace(',', '.')
+        elif '.' in clean:
+            # So tem ponto: pode ser decimal US ou milhar BR. 
+            # Em BRL de consoles, 4.000 eh milhar. 12.50 eh decimal.
+            # Se tiver 3 digitos apos o ponto, provavelmente eh milhar.
+            parts = clean.split('.')
+            if len(parts[-1]) == 3:
+                clean = clean.replace('.', '')
+            # else: mantem o ponto como decimal
+            
         try:
             return float(clean)
         except ValueError:

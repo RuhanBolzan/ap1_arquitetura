@@ -1,44 +1,48 @@
-# 🎮 PlayStation Price Comparator API
+# Antigravity Price Tracker 🚀
 
-**Antigravity Price Tracker** é um sistema projetado com **Arquitetura Hexagonal (Ports & Adapters)** sob os princípios do **CQRS**. Ele capta, normaliza e orquestra histórico de preços para Consoles e Hardware Gamers listados no *amazon_classified.json*, rastreando ativamente a inflação de ofertas.
+Monitor de preços inteligente para Amazon Brazil utilizando **Playwright** e **Arquitetura Hexagonal**.
 
----
+## 🛠️ Pré-requisitos
+- Python 3.10+
+- Navegador Chromium (instalado via Playwright)
 
-## 🛠 Topologia de Diretórios (Plugin Architecture)
+## ⚙️ Instalação e Setup
+1. Crie e ative o ambiente virtual:
+   ```bash
+   py -m venv venv
+   .\venv\Scripts\activate
+   ```
+2. Instale as dependências:
+   ```bash
+   pip install playwright pandas
+   playwright install chromium
+   ```
 
-Esta engine possui um desacoplamento estrito entre "Negócios" e "Infraestrutura":
+## 🚀 Como Usar
 
-* `core/`: Motor central impermeável. Possui os *Use Cases* e Serviços e dita as regras da operação de preços sem entender de Banco de Dados.
-* `plugins/`: Engrenagens conectáveis físicas (Arquitetura de Plugins).
-    * `scrapper_amazon/`: Módulo de ponte para captura do JSON/Crawler.
-    * `storage_sqlite/`: Módulo do BD purista com tabela Histórica isolada temporalmente.
-* `presentation/`: FrontEnd de linha de comando para consumir Visualmente o histórico CQRS.
+### 1. Configurar Produtos
+Edite o arquivo `products_to_monitor.csv` com os itens que deseja rastrear.
 
----
-
-## 🚀 Como Executar Localmente
-
-Você precisará apenas de **Python 3** configurado em sua máquina. O sistema não necessita de nenhuma biblioteca externa ou configurações pesadas virtuais (`pip install`). 
-
-Na raiz do repositório, estão disponíveis 2 comandos absolutos para você simular as rotinas diárias do Robô:
-
-### Passo 1: Executar o Scraper de Atualização Diária (A Central)
-
-Para buscar os lotes base atualizados, parsear os dados contra a lógica forte de Domain Services e depositar o instantâneo (*snapshot*) atual dessas mercadorias no banco de dados SQLite, rodamos a Interface Primária:
-
+### 2. Rodar o Scraper
+Execute o coletor inteligente para buscar os menores preços reais na Amazon:
 ```bash
-python3 main.py
+py run_playwright_scrapper.py
 ```
-> 💡 *Dica:* Rode este comando ao menos 1x ao dia. Quando for disparado, o sistema mapeará tudo garantindo que **não sobrepõe** a captura de ontem, montando automaticamente a sua Tabela Temporal (Histórico).
 
----
-
-### Passo 2: Executar o Terminal de Analytics
-
-Para visualizar o painel do consumidor e avaliar se é uma boa hora para comprar as mercadorias com o preço em queda, utilizamos o Módulo Gráfico (*CQRS / Presentation Layer*):
-
+### 3. Abrir o Dashboard
+Inicie o servidor de visualização para ver gráficos e histórico:
 ```bash
-python3 presentation/cli_dashboard.py
+py presentation/web_dashboard/app.py
 ```
-> 💡 *Dica:* A tela do ambiente preencherá gráficos **`Sparkline` ASCII**, Tendências (Alta/Queda), indicando visualmente qual foi os limites máximos/mínimos para peças exatas de consles, baseando-se por tudo aquilo que foi rodado internamente pelo Motor `main.py`!
-# sofware-architecture-antigravity-price-comparator
+Acesse: `http://localhost:8080`
+
+## 🏗️ Estrutura do Projeto
+- **`core/`**: Regras de negócio e modelos (Arquitetura Limpa).
+- **`plugins/`**: Adaptores de infraestrutura (Scraper Playwright, Banco SQLite).
+- **`presentation/`**: Interface web de visualização.
+- **`products_to_monitor.csv`**: Sua lista de interesse com hashing automático.
+
+## 🔑 Funcionalidades
+- **Smart Search**: Filtra automaticamente acessórios e encontra o produto real.
+- **Data Hashing**: Cada coleta é vinculada a um ID único para evitar confusão de dados.
+- **Histórico Real**: Gráficos baseados em variações reais de mercado.

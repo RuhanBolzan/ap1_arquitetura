@@ -38,7 +38,8 @@ class FindCheapestVariantsUseCase:
                 price_value=price,
                 original_title=p.title,
                 url=p.url,
-                image_url=p.image_url
+                image_url=p.image_url,
+                reference_hash=p.reference_hash
             )
             
             if variant_name not in groups:
@@ -76,5 +77,6 @@ class GetPriceHistoryUseCase:
             "latest_url": history[-1]['url'], # Link extraído da coleta mais recente
             "latest_image_url": history[-1].get('image_url', ''), # Imagem da extração
             "total_records": len(prices),
+            "reference_hash": history[-1].get('reference_hash', ''),
             "timeline": history
         }

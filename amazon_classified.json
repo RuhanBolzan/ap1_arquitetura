@@ -230,6 +230,27 @@
             "price": "R$ 4.450,00",
             "rating": "4,7 de 5 estrelas",
             "image": "https://m.media-amazon.com/images/I/51VHiQ+LrsL._AC_UL320_.jpg"
+        },
+        {
+            "title": "Console Xbox Series S - 512GB",
+            "url": "https://www.amazon.com.br/dp/B09P7CT2W6",
+            "price": "R$ 3.329,00",
+            "rating": "4,9 de 5 estrelas",
+            "image": "https://m.media-amazon.com/images/I/71NBQ2a52CL._AC_SL1500_.jpg"
+        },
+        {
+            "title": "Console Xbox One S 1TB Mídia Física",
+            "url": "https://www.amazon.com.br/dp/B01MSULPY7",
+            "price": "R$ 1.999,90",
+            "rating": "4,5",
+            "image": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Xbox_One_consoles_montage.png"
+        },
+        {
+            "title": "Console Xbox Series X 1TB",
+            "url": "https://www.amazon.com.br/dp/B09NR21ST7",
+            "price": "R$ 5.333,00",
+            "rating": "4,8",
+            "image": "https://upload.wikimedia.org/wikipedia/commons/0/09/Xbox_Series_X_mit_Controller_%28transparent_background%29.png"
         }
     ],
     "Controles": [

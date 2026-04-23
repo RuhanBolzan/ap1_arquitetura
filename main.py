@@ -29,21 +29,21 @@ def main():
     # Salvar via abstração de Adapter (Sem sujar a main com DB connect ou with open)
     try:
         storage_adapter.save_cheapest_offers(cheapest_variants)
-        print(f"💾 Snapshot de preços salvo com sucesso na base de dados relacional!")
+        print(f"Snapshot de precos salvo com sucesso na base de dados relacional!")
     except Exception as e:
-        print(f"⚠️ Erro no driver do banco ao salvar histórico: {e}")
+        print(f"Erro no driver do banco ao salvar historico: {e}")
     
     print("\n=======================================================")
-    print(" 🏆 COMPARADOR COMPRADOR: OFERTAS MAIS BARATAS ATIVAS")
+    print(" COMPARADOR COMPRADOR: OFERTAS MAIS BARATAS ATIVAS")
     print("=======================================================\n")
     
     for variant, dto in sorted(cheapest_variants.items()):
         formatted_price = f"{dto.price_value:,.2f}".replace(",", "v").replace(".", ",").replace("v", ".")
         
-        print(f"🕹️  {variant.upper()}")
-        print(f"💰 Melhor Preço: R$ {formatted_price}")
-        print(f"🏷️  Anúncio Extraído: {dto.original_title[:75]}...")
-        print(f"🔗 Link Direto: {dto.url}")
+        print(f"  {variant.upper()}")
+        print(f" Melhor Preco: R$ {formatted_price}")
+        print(f" Anuncio Extraido: {dto.original_title[:75]}...")
+        print(f" Link Direto: {dto.url}")
         print("-" * 55)
 
 if __name__ == "__main__":

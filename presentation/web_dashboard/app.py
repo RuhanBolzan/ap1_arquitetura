@@ -69,8 +69,8 @@ if __name__ == '__main__':
                 raise
                 
     if httpd:
-        print("🚀 Servidor Analytics Web CQRS inicializado e blindado!")
-        print(f"👉 ACESSE NO SEU NAVEGADOR: http://localhost:{port}")
+        print("-> Servidor Analytics Web CQRS inicializado!")
+        print(f"-> ACESSE NO SEU NAVEGADOR: http://localhost:{port}")
         httpd.serve_forever()
     else:
-        print("⚠️ Erro: As portas 8080 a 8089 já estão sendo usadas por outros aplicativos no seu Mac.")
+        print("-> Erro: Todas as portas limite ja estao sendo usadas.")

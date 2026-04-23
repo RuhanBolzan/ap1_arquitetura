@@ -15,7 +15,7 @@ class SQLiteQueryAdapter(OfferQueryPort):
         cursor = conn.cursor()
         
         cursor.execute('''
-            SELECT timestamp, price, title, url, image_url
+            SELECT timestamp, price, title, url, image_url, reference_hash
             FROM cheapest_offers_history 
             WHERE variant_name = ? 
             ORDER BY timestamp ASC
@@ -67,6 +67,12 @@ class SQLiteStorageAdapter(OfferStoragePort):
             cursor.execute('ALTER TABLE cheapest_offers_history ADD COLUMN image_url TEXT')
         except sqlite3.OperationalError:
             pass # A Coluna já existe
+
+        # Migration: Adiciona reference_hash
+        try:
+            cursor.execute('ALTER TABLE cheapest_offers_history ADD COLUMN reference_hash TEXT')
+        except sqlite3.OperationalError:
+            pass
             
         conn.commit()
         conn.close()
@@ -83,9 +89,9 @@ class SQLiteStorageAdapter(OfferStoragePort):
         
         for variant_name, dto in offers.items():
             cursor.execute('''
-                INSERT INTO cheapest_offers_history (timestamp, variant_name, price, title, url, image_url)
-                VALUES (?, ?, ?, ?, ?, ?)
-            ''', (now, variant_name, dto.price_value, dto.original_title, dto.url, getattr(dto, 'image_url', '')))
+                INSERT INTO cheapest_offers_history (timestamp, variant_name, price, title, url, image_url, reference_hash)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (now, variant_name, dto.price_value, dto.original_title, dto.url, getattr(dto, 'image_url', ''), getattr(dto, 'reference_hash', '')))
             
         conn.commit()
         conn.close()

@@ -5,8 +5,9 @@ class Product:
     title: str
     url: str
     price_text: str
-    category: str  # Extraído grosseiramente, a lógica de categoria pode ser processada antes ou aqui
+    category: str
     image_url: str = ""
+    reference_hash: str = "" # Hash único para rastreio entre CSV e Resultados
 
 @dataclass
 class PriceVariant:
@@ -15,3 +16,4 @@ class PriceVariant:
     original_title: str
     url: str
     image_url: str = ""
+    reference_hash: str = "" # Refere-se ao item específico monitorado no CSV

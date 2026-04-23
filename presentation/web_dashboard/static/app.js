@@ -1,3 +1,8 @@
+const productLinks = {
+    "CONSOLE XBOX SERIES S": "https://www.amazon.com.br/dp/B08JN2VMGX",
+    "CONSOLE XBOX SERIES X": "https://www.amazon.com.br/dp/B0DCD9LGHY",
+    "CONSOLE XBOX ONE": "https://www.amazon.com.br/dp/B01MSULPY7"
+};
 const moneyFormat = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 async function initDashboard() {
@@ -7,12 +12,12 @@ async function initDashboard() {
     try {
         const variantsRes = await fetch('/api/variants');
         const variants = await variantsRes.json();
-        
+
         loader.innerHTML = `Monitorando <span style="color:var(--accent-secondary)">${variants.length}</span> Peças na Cesta`;
-        
+
         const grid = document.getElementById('dashboard-grid');
         grid.innerHTML = '';
-        
+
         for (const variant of variants) {
             fetchStats(variant, grid);
         }
@@ -27,11 +32,11 @@ async function fetchStats(variant, gridContainer) {
     try {
         const res = await fetch(`/api/history?variant=${encodeURIComponent(variant)}`);
         const stats = await res.json();
-        
+
         if (stats.error) return;
         renderCard(stats, gridContainer);
-        
-    } catch(err) {
+
+    } catch (err) {
         console.error("Falha", variant, err);
     }
 }
@@ -39,15 +44,15 @@ async function fetchStats(variant, gridContainer) {
 function renderCard(stats, container) {
     const card = document.createElement('div');
     card.className = 'card';
-    
+
     let trendClass = 'trend-neutral';
     let trendIcon = '➖';
     let trendText = 'Pesquisando...';
-    
+
     // Logica de Evolucao
     const prices = stats.timeline.map(t => parseFloat(t.price));
     if (prices.length >= 2) {
-        const diff = prices[prices.length -1] - prices[prices.length -2];
+        const diff = prices[prices.length - 1] - prices[prices.length - 2];
         if (diff < 0) {
             trendClass = 'trend-down';
             trendIcon = '⏬';
@@ -65,7 +70,10 @@ function renderCard(stats, container) {
         <div class="card-header">
             <div class="header-wrapper">
                 ${stats.latest_image_url ? `<img src="${stats.latest_image_url}" class="product-image" loading="lazy" alt="Foto">` : `<div class="product-image" style="display:flex;align-items:center;justify-content:center;font-size:24px;">📦</div>`}
-                <h3 class="variant-title" style="margin-bottom:0;">${stats.variant.toUpperCase()}</h3>
+                <div style="display:flex; flex-direction:column; gap:4px; flex:1;">
+                    <h3 class="variant-title" style="margin-bottom:0;">${stats.variant.toUpperCase()}</h3>
+                    <span class="hash-badge" title="Hash de monitoramento CSV">#${stats.reference_hash || 'N/A'}</span>
+                </div>
             </div>
             <div class="price-row">
                 <span class="current-price">${moneyFormat.format(stats.current_price)}</span>
@@ -90,19 +98,19 @@ function renderCard(stats, container) {
         <a href="${stats.latest_url || '#'}" target="_blank" class="buy-button">Ir à Loja</a>
     `;
     container.appendChild(card);
-    
+
     renderChart(stats, `chart-${stats.variant.replace(/\W/g, '')}`);
 }
 
 function renderChart(stats, canvasId) {
     const ctx = document.getElementById(canvasId).getContext('2d');
-    
+
     const labels = stats.timeline.map(t => {
         const date = new Date(t.timestamp);
-        return `${date.getDate()}/${date.getMonth()+1}`;
+        return `${date.getDate()}/${date.getMonth() + 1}`;
     });
     const data = stats.timeline.map(t => parseFloat(t.price));
-    
+
     // Gradiente Roxo Estilo Corporativo/Zoom
     let gradient = ctx.createLinearGradient(0, 0, 0, 150);
     gradient.addColorStop(0, 'rgba(87, 45, 145, 0.25)');
@@ -117,7 +125,7 @@ function renderChart(stats, canvasId) {
                 borderColor: '#572d91', // Zoom Purple
                 backgroundColor: gradient,
                 borderWidth: 2,
-                pointRadius: (data.length > 1) ? 2 : 5, 
+                pointRadius: (data.length > 1) ? 2 : 5,
                 pointBackgroundColor: '#ff5722', // Zoom orange points
                 fill: true,
                 tension: 0.4
@@ -126,12 +134,31 @@ function renderChart(stats, canvasId) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: {
-                callbacks: { label: (ctx) => moneyFormat.format(ctx.raw) }
-            }},
+            plugins: {
+                legend: { display: false }, tooltip: {
+                    callbacks: { label: (ctx) => moneyFormat.format(ctx.raw) }
+                }
+            },
             scales: {
-                x: { display: false },
-                y: { display: false } 
+                x: { 
+                    display: true,
+                    grid: { display: false },
+                    ticks: {
+                        maxRotation: 0,
+                        autoSkip: true,
+                        maxTicksLimit: 5,
+                        font: { size: 10 }
+                    }
+                },
+                y: { 
+                    display: true,
+                    position: 'right',
+                    ticks: {
+                        font: { size: 10 },
+                        callback: (value) => value >= 1000 ? (value/1000).toFixed(1) + 'k' : value
+                    },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                } 
             },
             interaction: {
                 intersect: false,
@@ -141,4 +168,27 @@ function renderChart(stats, canvasId) {
     });
 }
 
-document.addEventListener('DOMContentLoaded', initDashboard);
+document.addEventListener('DOMContentLoaded', () => {
+    initDashboard();
+
+    // Listener de pesquisa
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.card');
+
+            cards.forEach(card => {
+                const titleElement = card.querySelector('.variant-title');
+                if (titleElement) {
+                    const title = titleElement.textContent.toLowerCase();
+                    if (title.includes(searchTerm)) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+            });
+        });
+    }
+});
